@@ -252,17 +252,16 @@ async function callGeminiNative(cfg,msgs,images,signal){
     }
   }
   const base=(cfg.rawUrl&&!cfg.rawUrl.includes("/openai"))?cfg.rawUrl:GEMINI_BASE;
-  const url=`${base}/models/${encodeURIComponent(cfg.model)}:generateContent`;
-  const body={contents};
-  if(systemText)body.system_instruction={parts:[{text:systemText}]};
+  const base = "https://generativelanguage.googleapis.com/v1beta";
+const model = (cfg.model || "gemini-2.5-flash").trim().replace(/^models\//, "");
+const key = (cfg.key || "").trim();
+const url = `${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+const body = { contents };
+if (systemText) body.system_instruction = { parts: [{ text: systemText }] };
 
-  const tries=[
-    {headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key}},
-    {headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key}}
-  ];
-  let lastErr=null;
-  for(const t of tries){
-    const res=await fetch(url,{method:"POST",signal,headers:t.headers,body:JSON.stringify(body)});
+const tries = [
+  { headers: { "Content-Type": "application/json", "x-goog-api-key": key } }
+];
     if(res.ok){
       const data=await res.json();
       const text=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
