@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رفيق الجامعة</title>
+<meta name="claude:search" content="مساعد دراسة بالذكاء الاصطناعي للطلاب الجامعيين: أسئلة وشرح، تلخيص المحاضرات، اختبارات، ومتابعة المواعيد. A university study assistant and tutor app in Arabic.">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1d3fbf">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#172554;--mute:#5b6784;--line:#d5ddea;--mark:#ffe45c;--btn:#1d3fbf;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--card:#18223a;--ink:#e8edfa;--mute:#9daac8;--line:#2d3a58;--mark:#8a6d00;--btn:#8ea6ff;--on:#0f1626;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1626;--card:#18223a;--ink:#e8edfa;--mute:#9daac8;--line:#2d3a58;--mark:#8a6d00;--btn:#8ea6ff;--on:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:0 0 8px;font-size:1.8rem}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;border:0;margin-bottom:14px}
+nav[hidden]{display:none}
+nav button,nav button[aria-selected=true]{aspect-ratio:auto;display:grid;grid-template-columns:52px 1fr;align-content:stretch;align-items:center;column-gap:8px;min-height:92px;padding:0;overflow:hidden;text-align:start;line-height:1.4;box-shadow:0 3px 10px #0002;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;font-weight:700}
+nav button::before{content:attr(data-i);grid-row:1/3;align-self:stretch;display:grid;place-items:center;font-size:1.8rem;background:linear-gradient(160deg,var(--btn),#0f766e);color:var(--on)}
+nav button::after{content:attr(data-d);grid-column:2;align-self:start;font-weight:400;font-size:.75rem;color:var(--mute);padding-inline-end:6px}
+nav .grp{grid-column:1/-1;font-weight:700;border-bottom:2px solid var(--mark)}
+button,input,textarea,select{font:inherit;border-radius:8px}
+button{background:var(--btn);color:var(--on);border:1px solid var(--btn);padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.5}
+.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+input,textarea,select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{margin-inline-start:15%;border-color:var(--btn)}
+.opt{display:block;width:100%;text-align:start;margin:6px 0}
+.ok{border:2px solid #16a34a}.bad{border:2px solid #dc2626}
+small{color:var(--mute)}
+main.hello>:not(#welcome){display:none!important}
+main:not(.hello)>#welcome{display:none}
+#welcome{text-align:center;padding-top:18vh}
+#welcome div:first-child{font-size:5rem}
+#gear{float:inline-end}
+:root[data-theme=light]{--bg:#fff;--ink:#000;--mute:#333;--line:#666}
+#bar{position:fixed;bottom:0;inset-inline:0;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+#bar button{flex:1;padding:8px 2px}
+main{padding-bottom:80px}main.hello~#bar{display:none}
+#paper{display:none;white-space:pre-wrap;color:#000}
+@media print{body{background:#fff}main,#bar{display:none!important}#paper{display:block}}
+</style>
+</head>
+<body>
+<main class="hello">
+<div id="welcome">
+ <div>🎓</div>
+ <h2>أهلاً بك يا مهندس</h2>
+ <p>رفيقك في دراسة الهندسة الميكانيكية</p>
+ <button id="enter">ادخل</button>
+</div>
+<h1>رفيق الجامعة</h1>
+<div id="dash" class="box"></div>
+<nav></nav>
+<button class="alt" id="back" hidden>الرئيسية</button>
+<button class="alt" id="gear">الإعدادات</button>
+<button class="alt" id="mode" aria-label="داكن أو فاتح">🌓</button>
+<p id="status" role="status"></p>
+
+<section id="chat">
+ <div id="log"></div>
+ <textarea id="q" placeholder="اسأل عن أي درس أو مسألة…"></textarea>
+ <div class="row">
+  <button class="ai" id="send">اسأل</button>
+  <button class="alt" id="stop" hidden>إيقاف</button>
+  <button class="alt" id="clear">محادثة جديدة</button>
+  <label id="photoL">صورة المسألة: <input type="file" id="photo" accept="image/*"></label>
+ </div>
+</section>
+
+<section id="math" hidden>
+ <p><label>صوّر المسألة<input type="file" id="mImg" accept="image/*"></label></p>
+ <img id="mPrev" alt="" hidden style="max-width:100%;max-height:260px">
+ <textarea id="mText" placeholder="أو اكتب المسألة هنا…"></textarea>
+ <div class="row"><button class="ai" id="solve">حل خطوة خطوة</button></div>
+ <div id="mOut" class="box" hidden></div>
+</section>
+
+<section id="sum" hidden>
+ <textarea id="notes" placeholder="الصق نص المحاضرة هنا…"></textarea>
+ <div class="row">
+  <button class="ai" data-m="لخّص النص بنقاط واضحة ثم اذكر أهم ما قد يأتي في الامتحان.">لخّص</button>
+  <button class="ai" data-m="اشرح النص بأسلوب بسيط جداً مع أمثلة.">بسّط الشرح</button>
+  <button class="ai" data-m="استخرج المصطلحات المهمة مع تعريف قصير لكل منها، وأبقِ المصطلح بلغته الأصلية.">المصطلحات</button>
+ </div>
+ <div id="out" class="box" hidden></div>
+</section>
+
+<section id="quiz" hidden>
+ <textarea id="topic" placeholder="اكتب موضوع الاختبار أو الصق نص المحاضرة…"></textarea>
+ <div class="row"><button class="ai" id="make">اختبرني</button></div>
+ <div id="qs"></div>
+</section>
+
+<section id="mech" hidden>
+ <small>الخطة الدرسية لكليتك حسب الصور التي أرسلتها. اضغط على أي مادة ليشرحها لك المدرّس.</small>
+ <div id="years"></div>
+ <h2>قوانين أساسية</h2>
+ <div id="laws"></div>
+ <h2>محوّل وحدات</h2>
+ <input id="val" type="number" value="1" aria-label="القيمة">
+ <div class="row"><select id="unit" aria-label="الوحدة"></select></div>
+ <div id="conv" class="box" dir="ltr"></div>
+ <h2>مهارات تفيدك</h2>
+ <div class="box">اللغة الإنكليزية الهندسية
+الرسم والتصميم: AutoCAD ثم SolidWorks
+البرمجة والحساب: Python أو MATLAB
+التحليل بالعناصر المحدودة: ANSYS (في السنوات المتقدمة)
+التدريب الصيفي والمشاريع العملية</div>
+</section>
+
+<section id="focus" hidden style="text-align:center">
+ <div class="box"><div id="fMode"></div><div id="fTime" role="timer" style="font-size:4rem;font-weight:700" dir="ltr"></div></div>
+ <select id="fSub" aria-label="المادة"></select><select id="fLen" aria-label="المدة"><option value="25,5">25 / 5</option><option value="45,10">45 / 10</option><option value="50,10">50 / 10</option></select>
+ <div class="row" style="justify-content:center"><button id="fGo"></button><button class="alt" id="fReset">تصفير</button></div>
+ <div id="fCount"></div><div id="fWeek" class="box"></div>
+</section>
+
+<section id="day" hidden>
+ <input id="dText" placeholder="مهمة اليوم، مثلاً: مراجعة رياضيات">
+ <div class="row"><input type="time" id="dTime" aria-label="الساعة" style="width:auto;flex:1"><button id="dAdd">أضف</button></div>
+ <div id="dList"></div>
+</section>
+
+<section id="cards" hidden>
+ <button id="card" class="alt" style="width:100%;min-height:180px;font-size:1.4rem;white-space:pre-wrap"></button>
+ <div id="cPos" style="text-align:center"></div>
+ <div class="row" style="justify-content:center"><button id="cNext">التالي</button><button class="alt" id="cDel">حذف</button></div>
+ <textarea id="cTopic" placeholder="موضوع أو نص محاضرة لتوليد بطاقات…"></textarea>
+ <div class="row"><button class="ai" id="cGen">ولّد بطاقات</button></div>
+ <input id="cF" placeholder="وجه البطاقة"> <input id="cB" placeholder="ظهر البطاقة">
+ <div class="row"><button id="cAdd">أضف</button></div>
+</section>
+
+<section id="grade" hidden>
+ <select id="gSem" aria-label="الفصل"></select>
+ <div id="gAvg" class="box" style="font-weight:700;text-align:center"></div>
+ <div id="gList"></div>
+</section>
+
+<section id="sched" hidden>
+<select id="sDay" aria-label="اليوم"></select><div class="row">من<input type="time" id="sFrom" style="width:auto">إلى<input type="time" id="sTo" style="width:auto"></div>
+<select id="sSub" aria-label="المادة"></select><div class="row"><button id="sAdd">أضف محاضرة</button></div><div id="sList"></div>
+<h3>الغياب</h3><label>نبّهني عند نسبة %<input type="number" id="aMax" value="20"></label><div id="aList"></div></section>
+<section id="draw" hidden>
+<h3>مقياس الرسم</h3><select id="kS" aria-label="المقياس"></select><div class="row"><label>الحقيقي (mm)<input type="number" id="kR"></label><label>على الورقة (mm)<input type="number" id="kP"></label></div>
+<h3>توزيع المساقط الثلاثة</h3><div class="row"><input type="number" id="vW" placeholder="العرض mm"><input type="number" id="vH" placeholder="الارتفاع mm"><input type="number" id="vD" placeholder="العمق mm"></div>
+<select id="vA" aria-label="اللوحة"><option value="297,210">A4</option><option value="420,297">A3</option><option value="594,420">A2</option></select><div id="vOut" class="box">أدخل الأبعاد</div>
+<h3>أنواع الخطوط</h3><div class="box">━━ مستمر سميك: الحواف المرئية
+── مستمر رفيع: الأبعاد والتهشير
+- - - متقطع: الحواف المخفية
+─ · ─ شرطة ونقطة: المحاور ومراكز الدوائر</div>
+<h3>قبل التسليم</h3><div class="box"><label><input type="checkbox" style="width:auto"> الإطار وجدول البيانات</label><br><label><input type="checkbox" style="width:auto"> المقياس مكتوب</label><br><label><input type="checkbox" style="width:auto"> الأبعاد كاملة دون تكرار</label><br><label><input type="checkbox" style="width:auto"> المحاور والخطوط المخفية</label></div></section>
+<section id="docs" hidden><select id="dType" aria-label="القالب"><option>ملخص محاضرة</option><option>تقرير عملي</option><option>جدول مراجعة</option></select>
+<input id="dTitle" placeholder="العنوان"><textarea id="dBody" style="min-height:260px"></textarea><div class="row"><button id="dPdf">تصدير PDF</button><button class="alt" id="dShare">مشاركة</button></div></section>
+<section id="plan" hidden>
+ <div id="count" class="box" style="text-align:center;font-size:1.3rem;font-weight:700"></div>
+ <input id="task" placeholder="المهمة أو الامتحان، مثلاً: امتحان فيزياء">
+ <div class="row"><input type="date" id="due" aria-label="الموعد" style="width:auto;flex:1"><input type="time" id="hour" aria-label="الساعة" style="width:auto"><button id="add">أضف</button></div>
+ <div id="tasks"></div>
+ <div class="row"><button class="ai" id="makeplan">اقترح خطة دراسة</button></div>
+ <div id="planout" class="box" hidden></div>
+</section>
+<section id="set" hidden>
+ <p><label>اسم التطبيق<input id="sName" maxlength="30"></label></p>
+ <p><label>المظهر<select id="sTheme"><option value="">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select></label></p>
+ <p><label>لون الأزرار<select id="sColor"><option value="">أزرق (الأصلي)</option><option value="#0f766e">أخضر</option><option value="#6d28d9">بنفسجي</option><option value="#b91c1c">أحمر</option><option value="#374151">رمادي</option></select></label></p>
+ <p><label>حجم الخط<select id="sSize"><option value="14px">صغير</option><option value="16px">عادي</option><option value="19px">كبير</option></select></label></p>
+ <p><label>اللغة<select id="sLang"><option value="ar">العربية</option><option value="en">English</option></select></label></p>
+ <h3>الذكاء الاصطناعي</h3>
+ <label>مفتاح API<input type="password" id="apiKey" autocomplete="off" placeholder="AIza... أو AQ... أو مفتاح مزود متوافق"></label>
+ <label>اسم الموديل<input id="apiModel" dir="ltr" placeholder="gemini-2.5-flash"></label>
+ <label>رابط API (اتركه فارغاً لـ Gemini المباشر)<input id="apiUrl" dir="ltr" placeholder="https://generativelanguage.googleapis.com/v1beta"></label>
+ <small>ملاحظة: يجرّب التطبيق تلقائياً مسار Gemini المباشر ومسار OpenAI-compatible ويتعامل مع مفاتيح AIza وAQ دون إظهارها في الكود.</small>
+ <h3>النسخ الاحتياطي</h3>
+ <div class="row"><button id="xport">تصدير البيانات</button></div>
+ <textarea id="xText" dir="ltr" hidden readonly></textarea>
+ <label>استيراد من ملف JSON<input type="file" id="imp" accept=".json,application/json"></label>
+ <div class="row"><button id="impGo" hidden>استبدل بياناتي الحالية بالملف</button></div>
+ <p id="bMsg" role="status"></p>
+ <button class="alt" id="sReset">ارجع للشكل الأصلي</button>
+</section>
+<p><small>المهام والمحادثة محفوظة في متصفحك فقط. راجع المعلومات المهمة مع مصادرك، فالذكاء الاصطناعي قد يخطئ.</small></p>
+</main>
+<div id="bar"><button data-go="">الرئيسية</button><button data-go="sched">الجدول</button><button data-go="chat">اسأل</button><button data-go="focus">تركيز</button></div>
+<div id="paper"></div>
+<script>
+(()=>{
+const DEFAULT_MODEL="gemini-2.5-flash";
+const GEMINI_BASE="https://generativelanguage.googleapis.com/v1beta";
+const OPENAI_BASE="https://generativelanguage.googleapis.com/v1beta/openai";
+
+function readApiConfig(){
+  let c={};
+  try{c=JSON.parse(localStorage.getItem("api"))||{}}catch(e){}
+  const key=(c.key||"").trim().replace(/^['"]|['"]$/g,"");
+  const model=(c.model||DEFAULT_MODEL).trim()||DEFAULT_MODEL;
+  const rawUrl=(c.url||"").trim().replace(/\/+$/,"");
+  return {key,model,rawUrl};
+}
+
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=()=>reject(new Error("تعذّر قراءة الصورة."));
+    r.readAsDataURL(file);
+  });
+}
+
+function normalizeMessages(input,images){
+  let msgs=typeof input==="string"?[{role:"user",content:input}]:input.map(x=>({...x}));
+  if(images&&images.length){
+    msgs=msgs.map(m=>({...m}));
+  }
+  return msgs;
+}
+
+async function callGeminiNative(cfg,msgs,images,signal){
+  const parts=[];
+  let systemText="";
+  const contents=[];
+  for(const m of msgs){
+    if(m.role==="system"){
+      systemText+=(systemText?"\n":"")+(typeof m.content==="string"?m.content:JSON.stringify(m.content));
+      continue;
+    }
+    const role=m.role==="assistant"?"model":"user";
+    const mParts=[];
+    if(typeof m.content==="string"){
+      mParts.push({text:m.content});
+    }else if(Array.isArray(m.content)){
+      for(const item of m.content){
+        if(item.type==="text")mParts.push({text:item.text});
+      }
+    }
+    contents.push({role,parts:mParts});
+  }
+  if(images&&images.length&&contents.length){
+    const dataUrl=await fileToDataUrl(images[0]);
+    const match=dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if(match){
+      contents[contents.length-1].parts.push({
+        inline_data:{mime_type:match[1],data:match[2]}
+      });
+    }
+  }
+  const base=(cfg.rawUrl&&!cfg.rawUrl.includes("/openai"))?cfg.rawUrl:GEMINI_BASE;
+  const url=`${base}/models/${encodeURIComponent(cfg.model)}:generateContent`;
+  const body={contents};
+  if(systemText)body.system_instruction={parts:[{text:systemText}]};
+
+  const tries=[
+    {headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key}},
+    {headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key}}
+  ];
+  let lastErr=null;
+  for(const t of tries){
+    const res=await fetch(url,{method:"POST",signal,headers:t.headers,body:JSON.stringify(body)});
+    if(res.ok){
+      const data=await res.json();
+      const text=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+      if(text)return text;
+      throw {code:"http",message:"empty"};
+    }
+    const errText=await res.text().catch(()=>"");
+    lastErr={code:res.status===429?"rate_limited":"http",message:res.status+" "+errText.slice(0,120)};
+    if(res.status!==401&&res.status!==403&&res.status!==404)throw lastErr;
+  }
+  throw lastErr||{code:"http",message:"404"};
+}
+
+async function callOpenAICompat(cfg,msgs,images,signal){
+  const base=cfg.rawUrl?cfg.rawUrl:OPENAI_BASE;
+  const url=base.endsWith("/chat/completions")?base:`${base}/chat/completions`;
+  const formatted=msgs.map(m=>({...m}));
+  if(images&&images.length&&formatted.length){
+    const dataUrl=await fileToDataUrl(images[0]);
+    const last=formatted[formatted.length-1];
+    const txt=typeof last.content==="string"?last.content:"";
+    last.content=[{type:"text",text:txt},{type:"image_url",image_url:{url:dataUrl}}];
+  }
+  const res=await fetch(url,{
+    method:"POST",
+    signal,
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+    body:JSON.stringify({model:cfg.model,messages:formatted})
+  });
+  if(!res.ok){
+    const errText=await res.text().catch(()=>"");
+    throw {code:res.status===429?"rate_limited":"http",message:res.status+" "+errText.slice(0,120)};
+  }
+  const data=await res.json();
+  return data.choices?.[0]?.message?.content||"";
+}
+
+const AI=async(input,o={})=>{
+  const cfg=readApiConfig();
+  if(!cfg.key)throw {code:"nokey"};
+  const msgs=normalizeMessages(input,o.images);
+  let text="";
+  if(cfg.rawUrl.includes("/openai")||cfg.rawUrl.includes("/chat/completions")||cfg.rawUrl.includes("api.openai.com")||cfg.rawUrl.includes("openrouter.ai")){
+    text=await callOpenAICompat(cfg,msgs,o.images,o.signal);
+  }else{
+    try{
+      text=await callGeminiNative(cfg,msgs,o.images,o.signal);
+    }catch(e){
+      if(e&&e.code==="nokey")throw e;
+      text=await callOpenAICompat(cfg,msgs,o.images,o.signal);
+    }
+  }
+  if(o.onText)o.onText({text});
+  return {text,truncated:false};
+};
+AI.json=async(i,o)=>{
+  const t=(await AI(i,o)).text;
+  const s=t.indexOf("["),e=t.lastIndexOf("]");
+  if(s===-1||e===-1)throw new Error("JSON");
+  return JSON.parse(t.slice(s,e+1));
+};
+AI.limits=async()=>({images:true});
+const DL={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;a.click()}};
+window.claude={use:async n=>n==="sample"?AI:DL};
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{})});
+}
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+let BASE="أنت مساعد دراسي لطالب هندسة ميكانيك. اذكر المصطلح الإنكليزي بين قوسين، واكتب الوحدات في الحسابات. أجب بالعربية الواضحة إلا إذا طلب لغة أخرى. اكتب نصاً عادياً دون رموز Markdown أو LaTeX. ";
+let sample=null,busy=false,ctrl,history=load("chat",[]),tasks=load("tasks",[]);
+
+const tabs={chat:"اسأل",math:"حل مسألة",sum:"لخّص",quiz:"اختبار",focus:"تركيز",day:"يومي",cards:"بطاقات",grade:"المعدل",sched:"الجدول",draw:"الرسم",docs:"قوالب PDF",mech:"ميكانيك",plan:"مواعيدي",set:"الإعدادات"};
+for(const [id,name] of Object.entries(tabs)){
+ const b=el("button",name);b.setAttribute("aria-selected",id==="chat");
+ b.onclick=()=>{for(const s in tabs)$(s).hidden=s!==id;[...b.parentNode.children].forEach(x=>x.setAttribute("aria-selected",x===b))};
+ document.querySelector("nav").append(b);
+}
+const aiButtons=()=>document.querySelectorAll(".ai").forEach(b=>b.disabled=busy||!sample);
+async function run(fn){
+ if(busy||!sample)return;
+ busy=true;aiButtons();$("status").textContent="جارٍ التحضير…";
+ try{await fn();$("status").textContent=""}
+ catch(e){$("status").textContent=e.code==="nokey"?"أدخل مفتاح API من الإعدادات أولاً.":e.code==="http"?"خطأ "+e.message+": تأكد من المفتاح واسم الموديل.":e.code==="rate_limited"?"وصلت للحد المسموح، انتظر قليلاً ثم حاول.":e.code==="cancelled"||e.name==="AbortError"?"تم الإيقاف.":"تعذّر الحصول على جواب. حاول مرة أخرى."}
+ busy=false;aiButtons();$("stop").hidden=true;
+}
+const stream=box=>({cache:false,onText:({text})=>{box.hidden=false;box.textContent=text}});
+
+function drawChat(){$("log").replaceChildren(...history.map(m=>el("div",m.content,"box"+(m.role==="user"?" me":""))))}
+$("send").onclick=()=>run(async()=>{
+ const q=$("q").value.trim(),file=$("photo").files[0];
+ if(!q&&!file)return;
+ const msg={role:"user",content:q||"حل المسألة في الصورة واشرح الخطوات."};
+ const msgs=[...history.slice(-10),msg];
+ $("log").append(el("div",msg.content,"box me"));
+ const box=el("div","…","box");$("log").append(box);
+ ctrl=new AbortController();$("stop").hidden=false;
+ const opts={...stream(box),signal:ctrl.signal};
+ if(file)opts.images=[file];
+ const first={role:"user",content:BASE+"اشرح خطوة بخطوة.\n\n"+msgs[0].content};
+ try{
+  const r=await sample([first,...msgs.slice(1)],opts);
+  history.push(msg,{role:"assistant",content:r.text});save("chat",history.slice(-30));
+  $("q").value="";$("photo").value="";drawChat();
+ }catch(e){drawChat();throw e}
+});
+$("stop").onclick=()=>ctrl&&ctrl.abort();
+$("clear").onclick=()=>{if(busy)return;history=[];save("chat",history);drawChat()};
+
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>run(async()=>{
+ const t=$("notes").value.trim();if(!t)return;
+ const r=await sample(BASE+b.dataset.m+"\n\nالنص:\n"+t,stream($("out")));
+ if(r.truncated)$("out").append("\n(الجواب مقطوع لطوله، جرّب نصاً أقصر.)");
+}));
+
+$("make").onclick=()=>run(async()=>{
+ const t=$("topic").value.trim();if(!t)return;
+ const data=await sample.json(BASE+'اصنع 5 أسئلة اختيار من متعدد عن المادة التالية. أعد JSON فقط بالشكل [{"q":"","options":["","","",""],"answer":0,"why":""}] حيث answer رقم الخيار الصحيح بدءاً من 0.\n\n'+t,{cache:false});
+ let score=0,done=0;
+ const total=el("div","","box");total.hidden=true;
+ $("qs").replaceChildren(...data.map((x,i)=>{
+  const card=el("div",(i+1)+". "+x.q,"box"),why=el("small",x.why);why.hidden=true;
+  const btns=x.options.map((o,j)=>{const b=el("button",o,"alt opt");b.onclick=()=>{
+   btns.forEach(z=>z.disabled=true);btns[x.answer].classList.add("ok");
+   if(j===x.answer)score++;else b.classList.add("bad");
+   why.hidden=false;
+   if(++done===data.length){total.hidden=false;total.textContent="نتيجتك: "+score+" من "+data.length}
+  };return b});
+  card.append(...btns,why);return card;
+ }),total);
+});
+
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function drawTasks(){
+ tasks.sort((a,b)=>a.d.localeCompare(b.d));
+ $("tasks").replaceChildren(...tasks.map((x,i)=>{
+  const n=Math.round((Date.parse(x.d)-Date.parse(today()))/864e5);
+  const row=el("div","","box row");
+  const info=el("span",x.t+"\n"+(n<0?"فات الموعد":n===0?"اليوم":"الأيام المتبقية: "+n));info.style.flex=1;
+  const del=el("button","تم","alt");del.onclick=()=>{tasks.splice(i,1);save("tasks",tasks);drawTasks()};
+  row.append(info,del);return row;
+ }));
+ if(!tasks.length)$("tasks").append(el("p","لا توجد مواعيد بعد. أضف أول امتحان أو واجب."));
+}
+$("add").onclick=()=>{
+ const t=$("task").value.trim(),d=$("due").value;
+ if(!t||!d){$("status").textContent="اكتب المهمة واختر التاريخ.";return}
+ tasks.push({t,d,h:$("hour").value});save("tasks",tasks);$("task").value="";$("status").textContent="";drawTasks();
+};
+$("makeplan").onclick=()=>run(async()=>{
+ if(!tasks.length){$("status").textContent="أضف موعداً أولاً.";return}
+ await sample(BASE+"اليوم "+today()+". ضع خطة دراسة يومية واقعية مختصرة مع استراحات لهذه المواعيد:\n"+tasks.map(x=>x.t+" — "+x.d).join("\n"),stream($("planout")));
+});
+
+const YEARS={"السنة الأولى، الفصل الأول": ["رياضيات (1)", "الفيزياء (1)", "المدخل إلى العلوم الهندسية", "الكيمياء (1)", "الرسم الهندسي (1)", "اللغة العربية", "اللغة الانكليزية (1)"], "السنة الأولى، الفصل الثاني": ["رياضيات (2)", "الفيزياء (2)", "البرمجة والحواسيب (1)", "الميكانيك الهندسي (1)", "الرسم بمساعدة الحاسب (1)", "الكيمياء (2)", "العقيدة الاسلامية"], "السنة الثانية، الفصل الأول": ["رياضيات (3)", "الميكانيك الهندسي (2)", "البرمجة والحواسيب (2)", "أسس هندسة كهربائية (1)", "علم المواد وخواصها", "القياسات وهندسة الإنتاج", "فقه العبادات"], "السنة الثانية، الفصل الثاني": ["رياضيات (4)", "مقاومة المواد (1)", "الإلكترونيات الصناعية", "الثيرموديناميك", "أسس هندسة كهربائية (2)", "اللغة الانكليزية (2)"], "السنة الثالثة، الفصل الأول": ["ميكانيك الموائع", "علم المعادن", "السباكة واللحام", "الرسم بواسطة الحاسب (2)", "تصميم الآلات (1)"], "السنة الثالثة، الفصل الثاني": ["الآلات الهيدروليكية", "مقاومة المواد (2)", "تصميم الآلات (2)", "نظرية التشكيل", "نظرية الآلات", "قضايا فكرية معاصرة"], "السنة الرابعة، الفصل الأول": ["ديناميك الآلات والاهتزازات", "محركات احتراق داخلي (1)", "ديناميك الغازات", "عنفات غازية", "انتقال حرارة", "الآلات الزراعية", "السيرة النبوية"], "السنة الرابعة، الفصل الثاني": ["وقود وزيوت وشحوم", "معالجات حرارية", "تصميم وتصنيع القوالب", "محركات احتراق داخلي (2)", "تدفئة وتكييف الهواء", "آلات تبريد", "نمذجة ومحاكاة"], "السنة الخامسة، الفصل الأول": ["الطاقات البديلة والمتجددة", "تحكم آلي", "آلات التشغيل المبرمجة", "الآلات والأنظمة الهيدروليكية", "معالجة النفايات الصناعية"], "السنة الخامسة، الفصل الثاني": ["عنفات بخارية", "المواد المركبة", "آلات النقل والرفع", "روبوت", "هندسة الجودة وإدارة المشاريع", "مشروع تخرج"]};
+for(const [y,list] of Object.entries(YEARS)){
+ const row=el("div","","row");
+ for(const c of list){const b=el("button",c,"alt");b.onclick=()=>{
+  document.querySelector("nav button").click();
+  $("q").value="عرّفني على مادة "+b.textContent+": أهم مواضيعها، وما يلزمني قبلها، وكيف أدرسها، ومراجعها المشهورة.";
+  $("q").focus();scrollTo(0,0)};row.append(b)}
+ $("years").append(el("h3",y),row);
+}
+[["قانون نيوتن الثاني","F = m·a"],["الإجهاد","σ = F / A"],["قانون هوك","σ = E·ε"],["إجهاد الانحناء","σ = M·y / I"],["إجهاد الفتل","τ = T·r / J"],["الغاز المثالي","P·V = m·R·T"],["القانون الأول للترموديناميك (نظام مغلق)","Q − W = ΔU"],["أقصى كفاءة (كارنو، بالكلفن)","η = 1 − Tc / Th"],["برنولي (جريان مثالي مستقر)","P + ½ρv² + ρgh = const"],["عدد رينولدز","Re = ρ·v·D / μ"],["التوصيل الحراري","q = k·A·ΔT / L"],["التردد الطبيعي","ωn = √(k / m)"]].forEach(([n,f])=>{
+ const d=el("div",n,"box"),s=el("div",f);s.dir="ltr";d.append(s);$("laws").append(d)});
+const U=[["MPa","psi",145.038],["bar","kPa",100],["kN","lbf",224.809],["N·m","lbf·ft",.737562],["kW","hp",1.34102],["m","ft",3.28084],["kg","lb",2.20462],["m/s","km/h",3.6],["rad","deg",57.29578],["°C","°F",1.8,32]];
+U.forEach(([a,b],i)=>{const o=el("option",a+" ⇄ "+b);o.value=i;$("unit").append(o)});
+const convert=()=>{const [a,b,k,o=0]=U[$("unit").value],v=+$("val").value,f=n=>+n.toPrecision(6);$("conv").textContent=v+" "+a+" = "+f(v*k+o)+" "+b+"\n"+v+" "+b+" = "+f((v-o)/k)+" "+a};
+$("val").oninput=$("unit").onchange=convert;convert();
+
+const at=x=>new Date(x.d+"T"+(x.h||"09:00")).getTime();
+function tick(){
+ const next=tasks.filter(x=>at(x)>Date.now()).sort((a,b)=>at(a)-at(b))[0];
+ if(!next){$("count").textContent="أضف موعد امتحانك ليبدأ العدّاد";return}
+ const s=Math.floor((at(next)-Date.now())/1000);
+ $("count").textContent="باقي على "+next.t+"\n"+Math.floor(s/86400)+" يوم، "+Math.floor(s/3600)%24+" ساعة، "+Math.floor(s/60)%60+" دقيقة، "+s%60+" ثانية";
+}
+const DEF={name:"رفيق الجامعة",theme:"",color:"",size:"16px",lang:"ar"},root=document.documentElement,hostTheme=root.getAttribute("data-theme");
+let prefs={...DEF,...load("prefs",{})};
+function applyPrefs(){
+ document.querySelector("h1").textContent=prefs.name||DEF.name;
+ const t=prefs.theme||hostTheme;t?root.setAttribute("data-theme",t):root.removeAttribute("data-theme");
+ if(prefs.color){root.style.setProperty("--btn",prefs.color);root.style.setProperty("--on","#fff")}else{root.style.removeProperty("--btn");root.style.removeProperty("--on")}
+ root.style.fontSize=prefs.size;document.body.style.fontSize="1rem";
+ applyLang();
+}
+const fields={sName:"name",sTheme:"theme",sColor:"color",sSize:"size",sLang:"lang"};
+const showPrefs=()=>{for(const [id,k] of Object.entries(fields))$(id).value=prefs[k]};
+for(const [id,k] of Object.entries(fields))$(id).oninput=()=>{prefs[k]=$(id).value;save("prefs",prefs);applyPrefs()};
+$("sReset").onclick=()=>{prefs={...DEF};save("prefs",prefs);showPrefs();applyPrefs()};
+$("mImg").onchange=()=>{const f=$("mImg").files[0];$("mPrev").hidden=!f;if(f)$("mPrev").src=URL.createObjectURL(f);$("mOut").hidden=true};
+$("solve").onclick=()=>run(async()=>{
+ const f=$("mImg").files[0],t=$("mText").value.trim(),out=$("mOut");
+ if(!f&&!t)return;
+ const opts={...stream(out),modelTier:"complex"};
+ if(f){if(!(await sample.limits()).images){out.hidden=false;out.textContent=prefs.lang==="en"?"Photos aren’t supported here. Type the problem.":"الصور غير مدعومة هنا، اكتب المسألة.";return}opts.images=[f]}
+ out.hidden=false;out.textContent="…";
+ await sample(BASE+"حل المسألة. اكتب أولاً المسألة كما قرأتها، ثم خطوات الحل مرقمة مع سبب كل خطوة، ثم الجواب النهائي وتحققاً منه. إذا لم تكن الصورة واضحة فاطلب إعادة تصويرها ولا تخمّن.\n"+t,opts);
+});
+const D={"النسخ الاحتياطي":"Backup","تصدير البيانات":"Export data","استيراد من ملف JSON":"Import from a JSON file","استبدل بياناتي الحالية بالملف":"Replace my current data with this file","المعدل":"Grades","بطاقات":"Flashcards","التالي":"Next","حذف":"Delete","موضوع أو نص محاضرة لتوليد بطاقات…":"Topic or lecture text to make cards from…","ولّد بطاقات":"Generate cards","وجه البطاقة":"Card front","ظهر البطاقة":"Card back","الإعدادات":"Settings","أهلاً بك يا مهندس":"Welcome, engineer","رفيقك في دراسة الهندسة الميكانيكية":"Your companion for mechanical engineering","ادخل":"Enter","الرئيسية":"Home","يومي":"My day","مهمة اليوم، مثلاً: مراجعة رياضيات":"Today’s task, e.g. revise maths","تركيز":"Focus","تصفير":"Reset","حل مسألة":"Solve","صوّر المسألة":"Take a photo of the problem","أو اكتب المسألة هنا…":"Or type the problem here…","حل خطوة خطوة":"Solve step by step","رفيق الجامعة": "Uni Companion", "اسأل": "Ask", "لخّص": "Summarize", "اختبار": "Quiz", "ميكانيك": "Mechanical", "مواعيدي": "My dates", "إيقاف": "Stop", "محادثة جديدة": "New chat", "صورة المسألة:": "Problem photo:", "اسأل عن أي درس أو مسألة…": "Ask about any lesson or problem…", "الصق نص المحاضرة هنا…": "Paste lecture text here…", "بسّط الشرح": "Simplify", "المصطلحات": "Terms", "اكتب موضوع الاختبار أو الصق نص المحاضرة…": "Quiz topic or lecture text…", "اختبرني": "Quiz me", "المهمة أو الامتحان، مثلاً: امتحان فيزياء": "Task or exam, e.g. Physics exam", "الموعد": "Date", "الساعة": "Time", "أضف": "Add", "اقترح خطة دراسة": "Suggest a study plan", "الخطة الدرسية لكليتك حسب الصور التي أرسلتها.": "Your faculty’s study plan, from your screenshots.", "اضغط على أي مادة ليشرحها لك المدرّس.": "Tap a course and the tutor will explain it.", "قوانين أساسية": "Key formulas", "محوّل وحدات": "Unit converter", "مهارات تفيدك": "Useful skills", "القيمة": "Value", "الوحدة": "Unit", "اسم التطبيق": "App name", "المظهر": "Theme", "تلقائي": "Auto", "فاتح": "Light", "داكن": "Dark", "لون الأزرار": "Button color", "أزرق (الأصلي)": "Blue (default)", "أخضر": "Green", "بنفسجي": "Purple", "أحمر": "Red", "رمادي": "Gray", "حجم الخط": "Font size", "صغير": "Small", "عادي": "Normal", "كبير": "Large", "اللغة": "Language", "ارجع للشكل الأصلي": "Reset", "تم": "Done", "لا توجد مواعيد بعد. أضف أول امتحان أو واجب.": "No dates yet. Add your first exam or assignment.", "أضف موعد امتحانك ليبدأ العدّاد": "Add an exam date to start the countdown", "جارٍ التحضير…": "Preparing…", "تم الإيقاف.": "Stopped.", "وصلت للحد المسموح، انتظر قليلاً ثم حاول.": "Limit reached. Wait a bit and try again.", "تعذّر الحصول على جواب. حاول مرة أخرى.": "Couldn’t get an answer. Try again.", "اكتب المهمة واختر التاريخ.": "Enter a task and pick a date.", "أضف موعداً أولاً.": "Add a date first.", "الذكاء الاصطناعي غير متاح في هذا العرض. المواعيد تعمل بشكل عادي.": "AI is unavailable in this view. Dates still work.", "قانون نيوتن الثاني": "Newton’s second law", "الإجهاد": "Stress", "قانون هوك": "Hooke’s law", "إجهاد الانحناء": "Bending stress", "إجهاد الفتل": "Torsional stress", "الغاز المثالي": "Ideal gas", "عدد رينولدز": "Reynolds number", "التوصيل الحراري": "Heat conduction", "التردد الطبيعي": "Natural frequency", "رياضيات (1)": "Mathematics 1", "الفيزياء (1)": "Physics 1", "المدخل إلى العلوم الهندسية": "Intro to Engineering Sciences", "الكيمياء (1)": "Chemistry 1", "الرسم الهندسي (1)": "Engineering Drawing 1", "اللغة العربية": "Arabic", "اللغة الانكليزية (1)": "English 1", "السنة الأولى، الفصل الأول": "Year 1, semester 1", "رياضيات (2)": "Mathematics 2", "الفيزياء (2)": "Physics 2", "البرمجة والحواسيب (1)": "Programming and Computers 1", "الميكانيك الهندسي (1)": "Engineering Mechanics 1", "الرسم بمساعدة الحاسب (1)": "Computer-Aided Drawing 1", "الكيمياء (2)": "Chemistry 2", "العقيدة الاسلامية": "Islamic Creed", "السنة الأولى، الفصل الثاني": "Year 1, semester 2", "رياضيات (3)": "Mathematics 3", "الميكانيك الهندسي (2)": "Engineering Mechanics 2", "البرمجة والحواسيب (2)": "Programming and Computers 2", "أسس هندسة كهربائية (1)": "Electrical Engineering 1", "علم المواد وخواصها": "Materials Science", "القياسات وهندسة الإنتاج": "Metrology and Production Engineering", "فقه العبادات": "Fiqh of Worship", "السنة الثانية، الفصل الأول": "Year 2, semester 1", "رياضيات (4)": "Mathematics 4", "مقاومة المواد (1)": "Strength of Materials 1", "الإلكترونيات الصناعية": "Industrial Electronics", "الثيرموديناميك": "Thermodynamics", "أسس هندسة كهربائية (2)": "Electrical Engineering 2", "اللغة الانكليزية (2)": "English 2", "السنة الثانية، الفصل الثاني": "Year 2, semester 2", "ميكانيك الموائع": "Fluid Mechanics", "علم المعادن": "Metallurgy", "السباكة واللحام": "Casting and Welding", "الرسم بواسطة الحاسب (2)": "Computer-Aided Drawing 2", "تصميم الآلات (1)": "Machine Design 1", "السنة الثالثة، الفصل الأول": "Year 3, semester 1", "الآلات الهيدروليكية": "Hydraulic Machines", "مقاومة المواد (2)": "Strength of Materials 2", "تصميم الآلات (2)": "Machine Design 2", "نظرية التشكيل": "Forming Theory", "نظرية الآلات": "Theory of Machines", "قضايا فكرية معاصرة": "Contemporary Intellectual Issues", "السنة الثالثة، الفصل الثاني": "Year 3, semester 2", "ديناميك الآلات والاهتزازات": "Machine Dynamics and Vibrations", "محركات احتراق داخلي (1)": "Internal Combustion Engines 1", "ديناميك الغازات": "Gas Dynamics", "عنفات غازية": "Gas Turbines", "انتقال حرارة": "Heat Transfer", "الآلات الزراعية": "Agricultural Machinery", "السيرة النبوية": "Prophet’s Biography", "السنة الرابعة، الفصل الأول": "Year 4, semester 1", "وقود وزيوت وشحوم": "Fuels and Lubricants", "معالجات حرارية": "Heat Treatment", "تصميم وتصنيع القوالب": "Die and Mold Design", "محركات احتراق داخلي (2)": "Internal Combustion Engines 2", "تدفئة وتكييف الهواء": "Heating and Air Conditioning", "آلات تبريد": "Refrigeration Machines", "نمذجة ومحاكاة": "Modeling and Simulation", "السنة الرابعة، الفصل الثاني": "Year 4, semester 2", "الطاقات البديلة والمتجددة": "Renewable Energy", "تحكم آلي": "Automatic Control", "آلات التشغيل المبرمجة": "CNC Machines", "الآلات والأنظمة الهيدروليكية": "Hydraulic Machines and Systems", "معالجة النفايات الصناعية": "Industrial Waste Treatment", "السنة الخامسة، الفصل الأول": "Year 5, semester 1", "عنفات بخارية": "Steam Turbines", "المواد المركبة": "Composite Materials", "آلات النقل والرفع": "Conveying and Lifting Machines", "روبوت": "Robotics", "هندسة الجودة وإدارة المشاريع": "Quality and Project Management", "مشروع تخرج": "Graduation Project", "السنة الخامسة، الفصل الثاني": "Year 5, semester 2"};
+const T=a=>prefs.lang==="en"&&D[a]||a,nodes=[],AR=BASE;
+const walk=document.createTreeWalker(document.querySelector("main"),4);
+for(let n;n=walk.nextNode();){const a=n.nodeValue.trim();if(D[a]&&!n.parentElement.closest("h1,#log,#out,#qs,#tasks,#planout,#count,#status"))nodes.push([v=>n.nodeValue=v,a])}
+for(const e of document.querySelectorAll("[placeholder],[aria-label]"))for(const k of ["placeholder","aria-label"]){const a=e.getAttribute(k);if(D[a])nodes.push([v=>e.setAttribute(k,v),a])}
+const PH=[[/باقي على/,"Time left until"],[/(\d+) يوم،/,"$1 days,"],[/(\d+) ساعة،/,"$1 hours,"],[/(\d+) دقيقة،/,"$1 min,"],[/(\d+) ثانية/,"$1 sec"],[/فات الموعد$/,"Past due"],[/\nاليوم$/,"\nToday"],[/الأيام المتبقية:/,"Days left:"],[/^نتيجتك: (\d+) من (\d+)$/,"Score: $1 of $2"]];
+function fix(n){
+ if(prefs.lang!=="en")return;
+ if(n.nodeType===3){let v=D[n.nodeValue]||n.nodeValue;for(const [r,x] of PH)v=v.replace(r,x);if(v!==n.nodeValue)n.nodeValue=v}
+ else n.childNodes.forEach(fix);
+}
+for(const id of ["status","count","tasks","qs"])new MutationObserver(()=>fix($(id))).observe($(id),{childList:true,subtree:true,characterData:true});
+function applyLang(){
+ const en=prefs.lang==="en";root.lang=en?"en":"ar";root.dir=en?"ltr":"rtl";
+ nodes.forEach(([set,a])=>set(T(a)));
+ if(!prefs.name||prefs.name===DEF.name)document.querySelector("h1").textContent=T(DEF.name);
+ BASE=en?AR+"Reply only in English, even if the instructions are in Arabic. ":AR;
+ $("status").textContent="";drawTasks();tick();
+}
+let fRest=false,fEnd=0,fLeft=25*60,fAudio,fDone=0;
+const fMin=()=>+$("fLen").value.split(",")[fRest?1:0]*60;
+function fDraw(){
+ const en=prefs.lang==="en";
+ if(fEnd){fLeft=Math.max(0,Math.round((fEnd-Date.now())/1000));
+  if(!fLeft){if(!fRest){fDone++;hrs.push({s:$("fSub").value,d:today(),m:+$("fLen").value.split(",")[0]});save("hrs",hrs);drawWeek()}fRest=!fRest;fEnd=0;fLeft=fMin();
+   try{const o=fAudio.createOscillator();o.connect(fAudio.destination);o.start();o.stop(fAudio.currentTime+.8)}catch(e){}}}
+ const p=n=>String(n).padStart(2,"0");
+ $("fTime").textContent=p(Math.floor(fLeft/60))+":"+p(fLeft%60);
+ $("fMode").textContent=fRest?(en?"Break":"استراحة"):(en?"Focus":"تركيز");
+ $("fGo").textContent=fEnd?(en?"Pause":"إيقاف مؤقت"):(en?"Start":"ابدأ");
+ $("fCount").textContent=(en?"Sessions done: ":"جلسات منجزة: ")+fDone;
+}
+$("fGo").onclick=()=>{try{fAudio=fAudio||new AudioContext();fAudio.resume()}catch(e){}
+ if(fEnd){fDraw();fEnd=0}else fEnd=Date.now()+fLeft*1000;fDraw()};
+$("fReset").onclick=$("fLen").onchange=()=>{fEnd=0;fRest=false;fLeft=fMin();fDraw()};
+let day=load("day",[]);
+function drawDay(){
+ const en=prefs.lang==="en";
+ day=day.filter(x=>x.d===today()).sort((a,b)=>a.h.localeCompare(b.h));
+ $("dList").replaceChildren(...day.map((x,i)=>{
+  const row=el("div","","box row"),info=el("span",x.h+"  "+x.t);info.style.flex=1;
+  const at=m=>{const d=new Date(new Date(x.d+"T"+x.h).getTime()+m*6e4);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().replace(/[-:]/g,"").slice(0,15)};
+  const cal=el("a",en?"Add to calendar":"أضف للتقويم");cal.style.color="var(--ink)";cal.target="_blank";cal.rel="noopener";
+  cal.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(x.t)+"&dates="+at(0)+"/"+at(30);
+  const del=el("button",en?"Done":"تم","alt");del.onclick=()=>{day.splice(i,1);save("day",day);drawDay()};
+  row.append(info,cal,del);return row;
+ }));
+}
+$("dAdd").onclick=()=>{
+ const t=$("dText").value.trim(),h=$("dTime").value;
+ if(!t||!h){$("status").textContent=prefs.lang==="en"?"Enter a task and a time.":"اكتب المهمة واختر الساعة.";return}
+ try{fAudio=fAudio||new AudioContext();fAudio.resume()}catch(e){}
+ day.push({t,h,d:today(),rang:new Date(today()+"T"+h)<=Date.now()});save("day",day);$("dText").value="";$("status").textContent="";drawDay();
+};
+setInterval(()=>{for(const x of day)if(!x.rang&&x.d===today()&&new Date(x.d+"T"+x.h)<=Date.now()){
+ x.rang=true;save("day",day);$("status").textContent="⏰ "+x.h+" "+x.t;
+ try{const o=fAudio.createOscillator();o.connect(fAudio.destination);o.start();o.stop(fAudio.currentTime+1)}catch(e){}}},15000);
+let cards=load("cards",[]),ci=0,flip=false;
+function drawCard(){
+ const c=cards[ci];
+ $("card").textContent=c?(flip?c.b:c.f):(prefs.lang==="en"?"No cards yet":"لا توجد بطاقات بعد");
+ $("cPos").textContent=c?(ci+1)+" / "+cards.length:"";
+}
+const keep=()=>{save("cards",cards);flip=false;drawCard()};
+$("card").onclick=()=>{flip=!flip;drawCard()};
+$("cNext").onclick=()=>{ci=cards.length?(ci+1)%cards.length:0;flip=false;drawCard()};
+$("cDel").onclick=()=>{cards.splice(ci,1);ci=Math.min(ci,Math.max(0,cards.length-1));keep()};
+$("cAdd").onclick=()=>{const f=$("cF").value.trim(),b=$("cB").value.trim();if(!f||!b)return;cards.push({f,b});ci=cards.length-1;$("cF").value=$("cB").value="";keep()};
+$("cGen").onclick=()=>run(async()=>{
+ const t=$("cTopic").value.trim();if(!t)return;
+ const r=await sample.json(BASE+'اصنع 10 بطاقات حفظ عن التالي. الوجه مصطلح أو سؤال قصير، والظهر شرح قصير. أعد JSON فقط: [{"f":"","b":""}]\n'+t,{cache:false});
+ ci=cards.length;cards.push(...r.filter(x=>x.f&&x.b));ci=Math.min(ci,Math.max(0,cards.length-1));keep();
+});
+drawCard();$("sLang").addEventListener("input",()=>setTimeout(drawCard));
+let marks=load("marks",{});
+const MX={"الرسم الهندسي (1)":40,"اللغة العربية":0,"اللغة الانكليزية (1)":0};
+function drawGrades(){
+ const en=prefs.lang==="en",L=(a,e)=>en?e:a,keys=Object.keys(YEARS),sel=+$("gSem").value||0;
+ $("gSem").replaceChildren(...keys.map((k,i)=>{const o=el("option",T(k));o.value=i;return o}));$("gSem").value=sel;
+ const updates=[];
+ const average=()=>{const all=updates.map(f=>f()).filter(x=>x!==null);$("gAvg").textContent=all.length?L("المعدل: ","Average: ")+(all.reduce((a,b)=>a+b,0)/all.length).toFixed(2):L("أدخل علاماتك","Enter your marks")};
+ $("gList").replaceChildren(...YEARS[keys[sel]].map(c=>{
+  const m=marks[c]||(marks[c]={p:"",t:"",x:MX[c]??30}),box=el("div","","box"),row=el("div","","row"),res=el("small",""),name=el("input","");
+  name.value=m.n||T(c);name.setAttribute("aria-label",L("اسم المادة","Course name"));name.style.fontWeight=700;
+  name.onchange=()=>{const v=name.value.trim();m.n=v===T(c)?"":v;name.value=m.n||T(c);save("marks",marks)};
+  const max=el("input",""),split=el("label",L("العملي من ","Practical out of ")),of=el("small",L("والنظري من ","Theory out of ")+(100-m.x));
+  max.type="number";max.min=0;max.max=100;max.value=m.x;max.style.cssText="width:90px;margin-inline:8px";split.append(max,of);
+  const input=(k,label)=>{const i=el("input","");i.type="number";i.min=0;i.placeholder=label;i.setAttribute("aria-label",label);i.value=m[k];i.style.cssText="flex:1;width:80px";i.oninput=()=>{m[k]=i.value;save("marks",marks);average()};return i};
+  const p=input("p",L("العملي","Practical")),t=input("t",L("النظري","Theory"));p.hidden=!+m.x;
+  max.onchange=()=>{m.x=Math.min(100,Math.max(0,Math.round(+max.value||0)));save("marks",marks);drawGrades()};
+  row.append(p,t);box.append(name,split,row,res);
+  updates.push(()=>{
+   const x=+m.x,pv=x?+m.p:0,tv=+m.t,has=!x||m.p!=="";
+   res.textContent="";
+   if((x&&has&&(pv<0||pv>x))||tv<0||tv>100-x){res.textContent=L("تأكد من العلامة","Check the mark");return null}
+   if(x&&has&&pv<x*.4){res.textContent=L("العملي أقل من الحد الأدنى ","Practical is below the minimum ")+x*.4;return null}
+   if(!has)return null;
+   if(m.t===""){res.textContent=L("لازمك بالنظري ","Theory mark needed: ")+Math.max(0,60-pv);return null}
+   res.textContent=L("المجموع ","Total ")+(pv+tv)+" - "+(pv+tv>=60?L("ناجح","Pass"):L("راسب","Fail"));return pv+tv});
+  return box;
+ }));
+ average();
+}
+$("gSem").onchange=drawGrades;
+$("sLang").addEventListener("input",()=>setTimeout(drawGrades));
+const nav=document.querySelector("nav");
+const ICON={sched:"🗓️",draw:"📏",docs:"📄",grade:"🧮",cards:"🃏",chat:"💬",math:"📐",sum:"📝",quiz:"❓",focus:"⏱️",day:"🗒️",mech:"🔧",plan:"📅",set:"⚙️"};
+Object.keys(tabs).forEach((id,i)=>{const b=nav.children[i];b.dataset.i=ICON[id];b.addEventListener("click",()=>{nav.hidden=true;$("back").hidden=false;scrollTo(0,0)})});
+function home(){if(window.ready)drawDash();for(const s in tabs)$(s).hidden=true;nav.hidden=false;$("back").hidden=true;$("status").textContent=""}
+$("back").onclick=home;
+$("enter").onclick=()=>document.querySelector("main").classList.remove("hello");
+home();
+const DESC={sched:["المحاضرات والغياب","Lectures"],draw:["المقياس والمساقط","Drawing"],docs:["تقارير وملخصات","Reports"],grade:["احسب علاماتك","Your marks"],chat:["المدرّس الذكي","AI tutor"],math:["صوّر وحل","Snap and solve"],sum:["محاضراتك باختصار","Shorten lectures"],quiz:["امتحن نفسك","Test yourself"],focus:["مؤقت الدراسة","Study timer"],day:["مهام اليوم","Today’s tasks"],cards:["احفظ المصطلحات","Memorise terms"],mech:["موادك وقوانينك","Courses and formulas"],plan:["عدّاد الامتحانات","Exam countdown"],set:["الشكل واللغة","Look and language"]};
+const drawDesc=()=>Object.keys(tabs).forEach((id,i)=>nav.children[i].dataset.d=DESC[id][prefs.lang==="en"?1:0]);
+showPrefs();applyPrefs();drawDay();drawDesc();drawGrades();
+const ids=Object.keys(tabs),GROUPS=[["أدوات ذكية","Smart tools",["chat","math","sum","quiz","cards"]],["دراسة ورسم","Study",["mech","draw","grade","focus","docs"]],["تنظيم ومواعيد","Organise",["sched","day","plan"]]];
+const heads=GROUPS.map(([ar,en,list],g)=>{const h=el("div",ar,"grp");h.style.order=g*20;list.forEach((id,i)=>nav.children[ids.indexOf(id)].style.order=g*20+i+1);nav.append(h);return h});
+const drawHeads=()=>heads.forEach((h,g)=>h.textContent=GROUPS[g][prefs.lang==="en"?1:0]);
+const setTile=nav.children[ids.indexOf("set")];setTile.style.display="none";$("gear").onclick=()=>setTile.click();
+drawHeads();$("sLang").addEventListener("input",()=>setTimeout(drawHeads));$("sReset").addEventListener("click",drawHeads);
+const say=(ar,en)=>$("bMsg").textContent=prefs.lang==="en"?en:ar;
+let downloads=null,pending=null;
+(async()=>{downloads=window.claude?await window.claude.use("downloads"):null})();
+$("xport").onclick=async()=>{
+ const json=JSON.stringify({app:"rafiq",version:1,chat:history,tasks,prefs,day,cards,marks,extra:{sched,abs,hrs,docs}},null,1);
+ try{if(!downloads)throw 0;await downloads.save({filename:"rafiq-backup-"+today()+".json",data:json});say("تم التصدير.","Exported.")}
+ catch(e){$("xText").hidden=false;$("xText").value=json;$("xText").select();say("لم يُحفظ الملف. انسخ النص واحفظه بملف ‎.json","File not saved. Copy the text into a .json file.")}
+};
+const obj=x=>x&&typeof x==="object"&&!Array.isArray(x),list=(a,...k)=>Array.isArray(a)&&a.every(x=>obj(x)&&k.every(n=>typeof x[n]==="string"));
+$("imp").onchange=async()=>{
+ pending=null;$("impGo").hidden=true;const f=$("imp").files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());
+  if(d.app!=="rafiq"||!list(d.chat,"role","content")||!list(d.tasks,"t","d")||!list(d.day,"t","h","d")||!list(d.cards,"f","b")||!obj(d.prefs)||!obj(d.marks)||!Object.values(d.marks).every(obj))throw 0;
+  pending=d;$("impGo").hidden=false;say("الملف سليم. اضغط الزر للاستيراد.","File looks good. Press the button to import.");
+ }catch(e){say("هذا ليس ملف نسخة احتياطية صالحاً.","Not a valid backup file.")}
+};
+$("impGo").onclick=()=>{
+ if(!pending||busy)return;const d=pending;pending=null;
+ history=d.chat;tasks=d.tasks;day=d.day;cards=d.cards;marks=d.marks;prefs={...DEF,...d.prefs};ci=0;flip=false;
+ for(const [k,v] of Object.entries({chat:history,tasks,day,cards,marks,prefs}))save(k,v);
+ showPrefs();applyPrefs();drawChat();drawDay();drawCard();drawDesc();drawHeads();drawGrades();
+ $("impGo").hidden=true;$("imp").value="";say("تم الاستيراد.","Imported.");
+ if(d.extra){for(const k of ["sched","abs","hrs","docs"])if(d.extra[k])save(k,d.extra[k]);location.reload()}
+};
+$("sLang").addEventListener("input",()=>setTimeout(drawDesc));$("sReset").addEventListener("click",drawDesc);$("sLang").addEventListener("input",()=>setTimeout(drawDay));
+$("sReset").addEventListener("click",drawDay);
+setInterval(fDraw,500);fDraw();
+setInterval(tick,1000);tick();
+drawChat();drawTasks();aiButtons();
+(async()=>{
+ sample=window.claude?await window.claude.use("sample"):null;
+ if(!sample){$("status").textContent="الذكاء الاصطناعي غير متاح في هذا العرض. المواعيد تعمل بشكل عادي.";return}
+ aiButtons();
+ try{if((await sample.limits()).images)$("photoL").hidden=false}catch(e){}
+})();
+
+let sched=load("sched",[]),abs=load("abs",{}),hrs=load("hrs",[]),docs=load("docs",{});
+const opt=(sel,t,v=t)=>{const o=el("option",t);o.value=v;$(sel).append(o)};
+for(const c of new Set(Object.values(YEARS).flat())){opt("sSub",c);opt("fSub",c)}
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];WD.forEach((d,i)=>opt("sDay",d,i));
+function drawSched(){
+ const n=new Date(),now=n.getDay()*1440+n.getHours()*60+n.getMinutes(),min=(x,t)=>x.day*1440+ +t.slice(0,2)*60+ +t.slice(3);
+ sched.sort((a,b)=>min(a,a.from)-min(b,b.from));
+ const cur=sched.find(x=>min(x,x.from)<=now&&now<min(x,x.to)),next=sched.find(x=>min(x,x.from)>now)||sched[0];
+ $("sList").replaceChildren(...sched.map((x,i)=>{const r=el("div",(x===cur?"🟢 الآن\n":x===next?"⏭️ التالية\n":"")+WD[x.day]+" "+x.from+" - "+x.to+"\n"+x.s,"box"),b=el("button","حذف","alt");b.onclick=()=>{sched.splice(i,1);save("sched",sched);drawSched()};r.append(" ",b);return r}));
+ $("aList").replaceChildren(...[...new Set(sched.map(x=>x.s))].map(c=>{const k=abs[c]||0,p=Math.round(k/(14*sched.filter(x=>x.s===c).length)*100),r=el("div",c+": "+k+" غياب ("+p+"%)"+(p>=+$("aMax").value?" ⚠️ انتبه":""),"box row");
+  for(const [t,d] of [["+ غبت",1],["تراجع",-1]]){const b=el("button",t,"alt");b.onclick=()=>{abs[c]=Math.max(0,k+d);save("abs",abs);drawSched()};r.append(b)}return r}));
+}
+$("sAdd").onclick=()=>{const from=$("sFrom").value,to=$("sTo").value;if(!from||!to||to<=from){$("status").textContent="تأكد من وقت البداية والنهاية.";return}sched.push({day:+$("sDay").value,from,to,s:$("sSub").value});save("sched",sched);$("status").textContent="";drawSched()};
+$("aMax").value=load("aMax",20);$("aMax").onchange=()=>{save("aMax",+$("aMax").value);drawSched()};
+const weekH=()=>{const d=new Date();d.setDate(d.getDate()-6);const from=d.toISOString().slice(0,10);return hrs.filter(x=>x.d>=from)};
+function drawWeek(){const t={};for(const x of weekH())t[x.s]=(t[x.s]||0)+x.m;$("fWeek").textContent="آخر 7 أيام\n"+(Object.entries(t).map(([s,m])=>s+": "+(m/60).toFixed(1)+" ساعة").join("\n")||"لا توجد جلسات بعد")}
+function drawDash(){
+ const next=tasks.filter(x=>at(x)>Date.now()).sort((a,b)=>at(a)-at(b))[0];
+ const g=Object.values(marks).filter(m=>m.t!==""&&(!+m.x||m.p!=="")).map(m=>(+m.x?+m.p:0)+ +m.t);
+ $("dash").textContent="أقرب موعد: "+(next?next.t+" ("+next.d+")":"لا يوجد")+"\nتركيز اليوم: "+(hrs.filter(x=>x.d===today()).reduce((a,x)=>a+x.m,0)/60).toFixed(1)+" ساعة\nالمعدل: "+(g.length?(g.reduce((a,b)=>a+b,0)/g.length).toFixed(2):"—");
+ $("dash").hidden=false;
+}
+new MutationObserver(()=>{$("dash").hidden=nav.hidden}).observe(nav,{attributes:true});
+for(const b of document.querySelectorAll("#bar button"))b.onclick=()=>{if($("impGo"))home();if(b.dataset.go)nav.children[ids.indexOf(b.dataset.go)].click();scrollTo(0,0)};
+$("mode").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;prefs.theme=dark?"light":"dark";save("prefs",prefs);showPrefs();applyPrefs()};
+for(const [t,k] of [["10:1",10],["5:1",5],["2:1",2],["1:1",1],["1:2",.5],["1:5",.2],["1:10",.1],["1:20",.05],["1:50",.02],["1:100",.01]])opt("kS",t,k);$("kS").value=1;
+const num=v=>v===""?"":+(+v).toFixed(3);
+function views(){$("kP").value=$("kR").value===""?"":num($("kR").value*$("kS").value);
+ const [W,H,D]=["vW","vH","vD"].map(i=>+$(i).value),k=+$("kS").value,[sw,sh]=$("vA").value.split(",").map(Number);if(!W||!H||!D)return;
+ const x=(sw-(W+D)*k)/3,y=(sh-(H+D)*k)/3;
+ $("vOut").textContent=x<0||y<0?"لا تتسع. اختر مقياساً أصغر أو لوحة أكبر.":"المسافة الأفقية المتساوية: "+num(x)+" mm\nالمسافة الشاقولية المتساوية: "+num(y)+" mm\n(بدون خصم الإطار وجدول البيانات، وبالمقياس المختار أعلاه)"}
+$("kR").oninput=$("kS").onchange=$("vA").onchange=$("vW").oninput=$("vH").oninput=$("vD").oninput=views;
+$("kP").oninput=()=>$("kR").value=$("kP").value===""?"":num($("kP").value/$("kS").value);
+const TPL={"ملخص محاضرة":"المادة:\nالتاريخ:\n\nالأفكار الرئيسية:\n\nالقوانين:\n\nأسئلتي:","تقرير عملي":"المادة:\nاسم التجربة:\n\nالهدف:\n\nالأدوات:\n\nالخطوات:\n\nالنتائج:\n\nالمناقشة والاستنتاج:","جدول مراجعة":"السبت:\nالأحد:\nالاثنين:\nالثلاثاء:\nالأربعاء:\nالخميس:"};
+const openDoc=()=>{const k=$("dType").value,d=docs[k]||{t:k,b:TPL[k]};$("dTitle").value=d.t;$("dBody").value=d.b};
+$("dType").onchange=openDoc;$("dTitle").oninput=$("dBody").oninput=()=>{docs[$("dType").value]={t:$("dTitle").value,b:$("dBody").value};save("docs",docs)};
+const full=()=>$("dTitle").value+"\n\n"+$("dBody").value;
+$("dPdf").onclick=()=>{$("paper").textContent=full();print()};
+$("dShare").onclick=()=>navigator.share?navigator.share({text:full()}).catch(()=>{}):navigator.clipboard.writeText(full()).then(()=>$("status").textContent="تم النسخ.");
+for(const [id,k] of [["apiKey","key"],["apiModel","model"],["apiUrl","url"]]){$(id).value=load("api",{})[k]||"";$(id).oninput=()=>save("api",{...load("api",{}),[k]:$(id).value.trim()})}
+openDoc();drawSched();drawWeek();drawDash();setInterval(drawSched,60000);window.ready=1;
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "رفيق الجامعة",
+  "short_name": "رفيق الجامعة",
+  "description": "مساعد دراسة بالذكاء الاصطناعي لطلاب الهندسة الميكانيكية",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fa",
+  "theme_color": "#1d3fbf",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231d3fbf'/%3E%3Ctext x='96' y='125' font-size='96' text-anchor='middle' fill='%23ffe45c'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
